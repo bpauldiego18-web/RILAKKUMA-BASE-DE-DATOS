@@ -2,20 +2,6 @@
 -- RILAKKUMA TRANSPORTE - Implementación en PostgreSQL
 
 -- DROP DATABASE IF EXISTS rilakkuma_transporte;   -- (opcional) para repetir la prueba desde cero
-
-CREATE DATABASE rilakkuma_transporte;
-\connect rilakkuma_transporte
-
--- ====================================================================
--- 1. TABLAS
--- ====================================================================
--- Particularidades de PostgreSQL usadas en este modelo:
---   * SERIAL: autoincremental (crea una secuencia asociada a la columna).
---   * Restricciones CHECK con expresiones regulares (operador ~).
---   * Índices únicos parciales (WHERE) para reglas sobre registros vigentes.
---   * Funciones PL/pgSQL + trigger para reglas entre tablas.
--- Las tablas se crean en orden de dependencias.
-
 -- 1. UBIGEO (catálogo geográfico)
 CREATE TABLE ubigeo (
     id_ubigeo        CHAR(6)     PRIMARY KEY,
