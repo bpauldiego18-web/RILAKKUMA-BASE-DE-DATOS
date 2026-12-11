@@ -1,8 +1,6 @@
 -- ====================================================================
 -- RILAKKUMA TRANSPORTE - PostgreSQL
 -- 05. DML - D. Eliminación de datos (DELETE con múltiples campos y condicionales)
--- Cada DELETE protege el historial: solo borra registros sin dependencias.
--- ====================================================================
 
 -- D.1 Eliminar viáticos de tipo ADELANTO menores a 700 soles de la guía T001-4
 DELETE FROM movimiento_viatico
