@@ -1,16 +1,5 @@
 -- ====================================================================
 -- RILAKKUMA TRANSPORTE - Implementación en PostgreSQL
--- Trabajo Final - Base de Datos II
---
--- 01. Creación de la base de datos y de las 9 tablas (DDL)
---
--- Ejecución (psql):   psql -U postgres -f 01_crear_base_y_tablas.sql
--- En pgAdmin: crear la base 'rilakkuma_transporte', abrir el Query Tool
--- sobre ella y ejecutar el contenido desde "1. TABLAS" (sin las dos
--- primeras instrucciones).
---
--- Requiere PostgreSQL 11 o superior.
--- ====================================================================
 
 -- DROP DATABASE IF EXISTS rilakkuma_transporte;   -- (opcional) para repetir la prueba desde cero
 
