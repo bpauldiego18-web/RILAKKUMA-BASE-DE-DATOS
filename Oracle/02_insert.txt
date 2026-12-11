@@ -1,0 +1,174 @@
+-- ============================================================================
+-- PARTE 2: INSERCION DE DATOS INICIALES (DML - INSERT)
+-- Descripcion: Pobla las tablas maestras y transaccionales con registros de
+-- prueba (ubigeos, clientes, chofer, tractocamion, semirremolques, acoplamiento,
+-- flete, guia de transportista y movimientos de viaticos).
+-- ============================================================================
+
+-- 1. Insercion de codigos de UBIGEO (Tacna, Arequipa y Moquegua)
+insert into ubigeo (id_ubigeo, departamento, provincia, distrito, catalogo_oficial)
+values ('230108', 'TACNA', 'TACNA', 'POCOLLAY', 'INEI-UBIGEO-2026');
+
+insert into ubigeo (id_ubigeo, departamento, provincia, distrito, catalogo_oficial)
+values ('040104', 'AREQUIPA', 'AREQUIPA', 'CERRO COLORADO', 'INEI-UBIGEO-2026');
+
+insert into ubigeo (id_ubigeo, departamento, provincia, distrito, catalogo_oficial)
+values ('180101', 'MOQUEGUA', 'MARISCAL NIETO', 'MOQUEGUA', 'INEI-UBIGEO-2026');
+
+insert into ubigeo (id_ubigeo, departamento, provincia, distrito, catalogo_oficial)
+values ('230101', 'TACNA', 'TACNA', 'TACNA', 'INEI-UBIGEO-2026');
+
+-- 2. Insercion de CLIENTES
+insert into cliente (razon_social, ruc, direccion, telefono, correo, estado)
+values (
+    upper('Rodriguez Carpio Manuel'),
+    '10415783910',
+    'AV. VIGIL 735 TACNA-TACNA-TACNA',
+    '052411220',
+    lower('MRODRIGUEZ@TRANSPORTESUR.PE'),
+    default
+);
+
+insert into cliente (razon_social, ruc, direccion, telefono, correo, estado)
+values (
+    upper('Ingenieria Ventas y Representaciones Internacionales Peru Sociedad Anonima Cerrada'),
+    '20605230009',
+    'MZ. A LOTE. 6 URB. ARQUETA - CERRO COLORADO - AREQUIPA',
+    '054495060',
+    lower('LOGISTICA@IVRIPERU.COM'),
+    default
+);
+
+-- 3. Insercion de CHOFER
+insert into chofer (nombres, apellidos, dni, nro_licencia, categoria_licencia, fecha_venc_licencia, estado)
+values (
+    initcap('martin nolberto'),
+    initcap('llacho sanca'),
+    '30850698',
+    'H30850698',
+    'A-IIIc',
+    to_date('15/06/2028', 'DD/MM/YYYY'),
+    'ACTIVO'
+);
+
+-- 4. Insercion de TRACTOCAMION
+insert into tractocamion (placa, marca, modelo, anio, caracteristicas, estado)
+values (
+    'BEX843',
+    'VOLVO',
+    'FH 500 6x4T',
+    2023,
+    'TUCE 04M23001005E - Registro MTC 230065CNG',
+    'EN_SERVICIO'
+);
+
+-- 5. Insercion de SEMIRREMOLQUES (uno propio y uno alquilado)
+insert into semirremolque (placa, marca, modelo, tipo, propiedad, proveedor, estado)
+values (
+    'VEC989',
+    'RANDON',
+    'SR-PL-03',
+    'PLATAFORMA',
+    'PROPIO',
+    null,
+    'EN_SERVICIO'
+);
+
+insert into semirremolque (placa, marca, modelo, tipo, propiedad, proveedor, estado)
+values (
+    'VZZ-999',
+    'RANDON',
+    'SR-PT-01',
+    'PLATAFORMA',
+    'ALQUILADO',
+    'REMOLQUES Y MAQUINARIAS DEL SUR S.A.C.',
+    'DISPONIBLE'
+);
+
+-- 6. Insercion de ACOPLAMIENTO vigente entre tracto BEX843 y semirremolque VEC989
+insert into acoplamiento (id_tractocamion, id_semirremolque, fecha_inicio, fecha_fin)
+values (
+    (select id_tractocamion from tractocamion where placa = 'BEX843'),
+    (select id_semirremolque from semirremolque where placa = 'VEC989'),
+    to_date('01/11/2026', 'DD/MM/YYYY'),
+    null
+);
+
+-- 7. Insercion de FLETE (servicio de transporte Tacna - Arequipa)
+insert into flete (id_cliente, distancia_km, fecha_salida, fecha_llegada, descripcion_carga, peso_tn, monto_flete, estado)
+values (
+    (select id_cliente from cliente where ruc = '10415783910'),
+    372.5,
+    to_date('05/11/2026', 'DD/MM/YYYY'),
+    to_date('06/11/2026', 'DD/MM/YYYY'),
+    'SULFHIDRATO DE SODIO - 29 BULTOS (DAM 172-2026-10-22812)',
+    26.25,
+    2300.00,
+    'LIQUIDADO'
+);
+
+-- 8. Insercion de GUIA DE TRANSPORTISTA asociada al flete
+insert into guia_transportista (
+    id_flete, id_chofer, id_acoplamiento, serie, numero, fecha_emision,
+    id_ubigeo_partida, direccion_partida, id_ubigeo_llegada, direccion_llegada,
+    motivo_traslado, estado
+)
+values (
+    (select max(id_flete) from flete where id_cliente = (select id_cliente from cliente where ruc = '10415783910')),
+    (select id_chofer from chofer where dni = '30850698'),
+    (select max(id_acoplamiento) from acoplamiento where fecha_fin is null),
+    'EG03',
+    777,
+    to_date('05/11/2026', 'DD/MM/YYYY'),
+    '230108',
+    'PQ. INDUSTRIAL NRO. C LOTE. 9 (EX INCA COLA) - POCOLLAY',
+    '040104',
+    'MZ. A LOTE. 6 URB. ARQUETA - CERRO COLORADO',
+    'IMPORTACION',
+    'EMITIDA'
+);
+
+-- 9. Insercion de MOVIMIENTOS DE VIATICOS (adelanto, combustible, peaje y otro)
+insert into movimiento_viatico (id_flete, tipo, monto, fecha, lugar, comprobante, observacion)
+values (
+    (select max(id_flete) from flete where id_cliente = (select id_cliente from cliente where ruc = '10415783910')),
+    'ADELANTO',
+    1000.00,
+    to_date('05/11/2026', 'DD/MM/YYYY'),
+    'Base Alto Selva Alegre',
+    'REC-000777',
+    'Bolsa de viaje Factura E001-1797'
+);
+
+insert into movimiento_viatico (id_flete, tipo, monto, fecha, lugar, comprobante, observacion)
+values (
+    (select max(id_flete) from flete where id_cliente = (select id_cliente from cliente where ruc = '10415783910')),
+    'COMBUSTIBLE',
+    620.00,
+    to_date('05/11/2026', 'DD/MM/YYYY'),
+    'Estación Primax Pocollay',
+    'F002-045812',
+    'Abastecimiento Diesel B5'
+);
+
+insert into movimiento_viatico (id_flete, tipo, monto, fecha, lugar, comprobante, observacion)
+values (
+    (select max(id_flete) from flete where id_cliente = (select id_cliente from cliente where ruc = '10415783910')),
+    'PEAJE',
+    168.00,
+    to_date('05/11/2026', 'DD/MM/YYYY'),
+    'Peajes Tomasiri / Montalvo / Repartición',
+    'B011-098231',
+    'Peajes 6 ejes Tacna-Arequipa'
+);
+
+insert into movimiento_viatico (id_flete, tipo, monto, fecha, lugar, comprobante, observacion)
+values (
+    (select max(id_flete) from flete where id_cliente = (select id_cliente from cliente where ruc = '10415783910')),
+    'OTRO',
+    50.00,
+    to_date('06/11/2026', 'DD/MM/YYYY'),
+    'Cerro Colorado - Arequipa',
+    'B001-000999',
+    'Registro de prueba para eliminación'
+);

@@ -1,0 +1,81 @@
+-- ============================================================================
+-- PARTE 3: CONSULTAS DE DATOS Y REPORTES (DML - SELECT)
+-- Descripcion: Consultas analiticas que combinan agregaciones (COUNT, SUM, AVG,
+-- MIN, MAX), uniones (JOIN), agrupaciones (GROUP BY) y funciones analiticas
+-- para obtener indicadores operativos y financieros.
+-- ============================================================================
+
+-- Consulta 1: Ranking de rentabilidad e ingresos por cliente
+-- Calcula total de fletes, ingresos acumulados, peso promedio, distancia y tarifa por km.
+select
+    c.ruc,
+    c.razon_social,
+    count(f.id_flete) as total_fletes,
+    sum(f.monto_flete) as ingresos_totales_soles,
+    round(avg(f.peso_tn), 2) as peso_promedio_tn,
+    sum(f.distancia_km) as distancia_acumulada_km,
+    round(sum(f.monto_flete) / sum(f.distancia_km), 2) as ingreso_por_km
+from cliente c
+join flete f on c.id_cliente = f.id_cliente
+where f.estado <> 'ANULADO'
+group by c.ruc, c.razon_social
+having sum(f.monto_flete) >= 2000
+order by ingresos_totales_soles desc;
+
+-- Consulta 2: Liquidacion de viaticos y saldo pendiente por flete
+-- Compara los adelantos entregados frente a los gastos rendidos (combustible, peajes, otros).
+select
+    f.id_flete,
+    c.razon_social as cliente,
+    f.estado as estado_flete,
+    to_char(f.fecha_salida, 'DD/MM/YYYY') as fecha_salida,
+    f.monto_flete,
+    nvl(sum(decode(mv.tipo, 'ADELANTO', mv.monto, 0)), 0) as total_adelantos,
+    nvl(sum(decode(mv.tipo, 'ADELANTO', 0, mv.monto)), 0) as total_gastos_efectivos,
+    nvl(sum(decode(mv.tipo, 'ADELANTO', mv.monto, 0)), 0) -
+    nvl(sum(decode(mv.tipo, 'ADELANTO', 0, mv.monto)), 0) as saldo_pendiente_chofer
+from flete f
+join cliente c on f.id_cliente = c.id_cliente
+left join movimiento_viatico mv on f.id_flete = mv.id_flete
+group by f.id_flete, c.razon_social, f.estado, f.fecha_salida, f.monto_flete
+order by f.id_flete;
+
+-- Consulta 3: Desempeno, licencias e historial de rutas por chofer
+-- Muestra dias restantes de vigencia de licencia, guias emitidas, km recorridos y destinos.
+select
+    ch.dni,
+    ch.nombres || ' ' || ch.apellidos as conductor,
+    ch.categoria_licencia,
+    trunc(ch.fecha_venc_licencia - trunc(sysdate)) as dias_vigencia_licencia,
+    count(g.id_guia) as guias_emitidas,
+    nvl(sum(f.distancia_km), 0) as km_recorridos,
+    nvl(
+        listagg(
+            case
+                when g.id_guia is not null then g.serie || '-' || g.numero || ' (' || ul.distrito || ')'
+            end,
+            ', '
+        ) within group (order by g.fecha_emision),
+        'SIN GUIAS REGISTRADAS'
+    ) as historial_guias_destinos
+from chofer ch
+left join guia_transportista g on ch.id_chofer = g.id_chofer and g.estado = 'EMITIDA'
+left join flete f on g.id_flete = f.id_flete
+left join ubigeo ul on g.id_ubigeo_llegada = ul.id_ubigeo
+group by ch.dni, ch.nombres, ch.apellidos, ch.categoria_licencia, ch.fecha_venc_licencia
+order by guias_emitidas desc, km_recorridos desc;
+
+-- Consulta 4: Resumen de fletes e ingresos por estado (con porcentaje)
+-- Agrupa los fletes segun su estado actual y calcula su participacion porcentual en los ingresos.
+select
+    f.estado as estado_flete,
+    count(f.id_flete) as cantidad_fletes,
+    sum(f.monto_flete) as monto_total_soles,
+    round(avg(f.monto_flete), 2) as monto_promedio_soles,
+    min(f.peso_tn) as peso_minimo_tn,
+    max(f.peso_tn) as peso_maximo_tn,
+    round(sum(f.monto_flete) * 100 / sum(sum(f.monto_flete)) over (), 2) as porcentaje_ingresos
+from flete f
+group by f.estado
+order by monto_total_soles desc
+fetch first 5 rows only;

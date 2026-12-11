@@ -1,0 +1,43 @@
+-- ============================================================================
+-- PARTE 5: ELIMINACION DE DATOS (DML - DELETE)
+-- Descripcion: Sentencias DELETE para eliminar registros especificos bajo
+-- multiples condiciones, verificando que no existan registros hijos asociados.
+-- ============================================================================
+
+-- 1. Eliminacion de UBIGEO (230101) siempre que no este usado en guias de transportista
+delete from ubigeo u
+where u.id_ubigeo = '230101'
+  and u.departamento = 'TACNA'
+  and not exists (
+      select 1
+      from guia_transportista g
+      where g.id_ubigeo_partida = u.id_ubigeo
+         or g.id_ubigeo_llegada = u.id_ubigeo
+  );
+
+-- 2. Eliminacion de registro de prueba en MOVIMIENTO_VIATICO
+delete from movimiento_viatico
+where tipo = 'OTRO'
+  and comprobante = 'B001-000999'
+  and monto = 50.00;
+
+-- 3. Eliminacion de SEMIRREMOLQUE alquilado disponible sin acoplamientos registrados
+delete from semirremolque s
+where s.placa = 'VZZ-999'
+  and s.propiedad = 'ALQUILADO'
+  and s.estado = 'DISPONIBLE'
+  and not exists (
+      select 1
+      from acoplamiento a
+      where a.id_semirremolque = s.id_semirremolque
+  );
+
+-- 4. Eliminacion de CLIENTE activo que no tiene fletes asociados
+delete from cliente c
+where c.ruc = '20605230009'
+  and c.estado = 'ACTIVO'
+  and not exists (
+      select 1
+      from flete f
+      where f.id_cliente = c.id_cliente
+  );

@@ -1,0 +1,40 @@
+-- ============================================================================
+-- PARTE 4: ACTUALIZACION DE DATOS (DML - UPDATE)
+-- Descripcion: Sentencias UPDATE para modificar multiples campos en registros
+-- existentes bajo condiciones especificas, finalizando con COMMIT.
+-- ============================================================================
+
+-- 1. Actualizacion de catalogo oficial y formato de provincia en UBIGEO (Moquegua)
+update ubigeo
+set catalogo_oficial = 'INEI-UBIGEO-2026-VIGENTE',
+    provincia = upper('Mariscal Nieto')
+where id_ubigeo = '180101'
+  and departamento = 'MOQUEGUA';
+
+-- 2. Actualizacion de telefono, correo y direccion de CLIENTE activo
+update cliente
+set telefono = '052411225',
+    correo = lower('CONTACTO@TRANSPORTESUR.PE'),
+    direccion = 'AV. VIGIL 735 - CERCADO, TACNA'
+where ruc = '10415783910'
+  and estado = 'ACTIVO';
+
+-- 3. Renovacion de vigencia de licencia (+12 meses) en CHOFER
+update chofer
+set fecha_venc_licencia = add_months(fecha_venc_licencia, 12),
+    estado = 'ACTIVO'
+where dni = '30850698'
+  and nro_licencia = 'H30850698'
+  and categoria_licencia = 'A-IIIc';
+
+-- 4. Actualizacion de distancia, monto y descripcion de carga en FLETE liquidado
+update flete
+set distancia_km = 375.0,
+    monto_flete = 2374.39,
+    descripcion_carga = 'SULFHIDRATO DE SODIO - 29 BULTOS (DAM 172-2026-10-22812) - FACTURA E001-1797'
+where id_cliente = (select id_cliente from cliente where ruc = '10415783910')
+  and estado = 'LIQUIDADO'
+  and peso_tn > 20;
+
+-- Confirmacion permanente de las actualizaciones realizadas
+commit;
